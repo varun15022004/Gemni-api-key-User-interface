@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gemini AI Assistant</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #4285f4 0%, #34a853 100%);
+            color: white;
+            text-align: center;
+            padding: 30px;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .tabs {
+            display: flex;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #eee;
+        }
+        
+        .tab {
+            padding: 15px 25px;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+        
+        .tab.active {
+            border-bottom-color: #4285f4;
+            color: #4285f4;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #4285f4;
+        }
+        
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #4285f4 0%, #34a853 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: transform 0.2s;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .response {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #4285f4;
+            white-space: pre-wrap;
+            font-family: 'Courier New', monospace;
+            line-height: 1.6;
+        }
+        
+        .loading {
+            text-align: center;
+            color: #666;
+            font-style: italic;
+        }
+        
+        .error {
+            background: #fff5f5;
+            border-left-color: #e53e3e;
+            color: #e53e3e;
+        }
+        
+        .code-block {
+            background: #2d3748;
+            color: #e2e8f0;
+            padding: 15px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🤖 Gemini AI Assistant</h1>
+            <p>Powered by your Gemini API key</p>
+        </div>
+        
+        <div class="content">
+            <div class="tabs">
+                <div class="tab active" onclick="switchTab('chat')">💬 Chat</div>
+                <div class="tab" onclick="switchTab('code')">👨‍💻 Code Helper</div>
+                <div class="tab" onclick="switchTab('creative')">✍️ Creative Writer</div>
+            </div>
+            
+            <!-- Chat Tab -->
+            <div id="chat" class="tab-content active">
+                <div class="input-group">
+                    <label for="prompt">Ask Gemini anything:</label>
+                    <textarea id="prompt" placeholder="Type your question or request here..."></textarea>
+                </div>
+                <button class="btn" onclick="generateResponse()">Send Message</button>
+                <div id="chatResponse" class="response" style="display: none;"></div>
+            </div>
+            
+            <!-- Code Helper Tab -->
+            <div id="code" class="tab-content">
+                <div class="input-group">
+                    <label for="language">Programming Language:</label>
+                    <select id="language">
+                        <option value="Python">Python</option>
+                        <option value="JavaScript">JavaScript</option>
+                        <option value="Java">Java</option>
+                        <option value="C++">C++</option>
+                        <option value="C#">C#</option>
+                        <option value="Go">Go</option>
+                        <option value="Rust">Rust</option>
+                        <option value="PHP">PHP</option>
+                        <option value="Ruby">Ruby</option>
+                        <option value="Swift">Swift</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label for="task">Describe your coding task:</label>
+                    <textarea id="task" placeholder="Describe what you want to build or solve..."></textarea>
+                </div>
+                <button class="btn" onclick="getCodeHelp()">Get Code Help</button>
+                <div id="codeResponse" class="response" style="display: none;"></div>
+            </div>
+            
+            <!-- Creative Writer Tab -->
+            <div id="creative" class="tab-content">
+                <div class="input-group">
+                    <label for="topic">Topic or Theme:</label>
+                    <input type="text" id="topic" placeholder="What should I write about?">
+                </div>
+                <div class="input-group">
+                    <label for="style">Writing Style:</label>
+                    <select id="style">
+                        <option value="creative">Creative</option>
+                        <option value="formal">Formal</option>
+                        <option value="humorous">Humorous</option>
+                        <option value="poetic">Poetic</option>
+                        <option value="technical">Technical</option>
+                        <option value="casual">Casual</option>
+                    </select>
+                </div>
+                <button class="btn" onclick="generateCreativeContent()">Create Content</button>
+                <div id="creativeResponse" class="response" style="display: none;"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function switchTab(tabName) {
+            // Hide all tab contents
+            const contents = document.querySelectorAll('.tab-content');
+            contents.forEach(content => content.classList.remove('active'));
+            
+            // Remove active class from all tabs
+            const tabs = document.querySelectorAll('.tab');
+            tabs.forEach(tab => tab.classList.remove('active'));
+            
+            // Show selected tab content
+            document.getElementById(tabName).classList.add('active');
+            
+            // Add active class to clicked tab
+            event.target.classList.add('active');
+        }
+        
+        async function generateResponse() {
+            const prompt = document.getElementById('prompt').value;
+            const responseDiv = document.getElementById('chatResponse');
+            const button = event.target;
+            
+            if (!prompt.trim()) {
+                alert('Please enter a prompt');
+                return;
+            }
+            
+            button.disabled = true;
+            button.textContent = 'Generating...';
+            responseDiv.style.display = 'block';
+            responseDiv.className = 'response loading';
+            responseDiv.textContent = 'Thinking...';
+            
+            try {
+                const response = await fetch('/api/generate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ prompt: prompt })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    responseDiv.className = 'response';
+                    responseDiv.textContent = data.response;
+                } else {
+                    responseDiv.className = 'response error';
+                    responseDiv.textContent = data.error || 'Error occurred';
+                }
+            } catch (error) {
+                responseDiv.className = 'response error';
+                responseDiv.textContent = 'Network error: ' + error.message;
+            }
+            
+            button.disabled = false;
+            button.textContent = 'Send Message';
+        }
+        
+        async function getCodeHelp() {
+            const language = document.getElementById('language').value;
+            const task = document.getElementById('task').value;
+            const responseDiv = document.getElementById('codeResponse');
+            const button = event.target;
+            
+            if (!task.trim()) {
+                alert('Please describe your coding task');
+                return;
+            }
+            
+            button.disabled = true;
+            button.textContent = 'Generating Code...';
+            responseDiv.style.display = 'block';
+            responseDiv.className = 'response loading';
+            responseDiv.textContent = 'Generating code solution...';
+            
+            try {
+                const response = await fetch('/api/code-helper', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ language: language, task: task })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    responseDiv.className = 'response';
+                    responseDiv.textContent = data.response;
+                } else {
+                    responseDiv.className = 'response error';
+                    responseDiv.textContent = data.error || 'Error occurred';
+                }
+            } catch (error) {
+                responseDiv.className = 'response error';
+                responseDiv.textContent = 'Network error: ' + error.message;
+            }
+            
+            button.disabled = false;
+            button.textContent = 'Get Code Help';
+        }
+        
+        async function generateCreativeContent() {
+            const topic = document.getElementById('topic').value;
+            const style = document.getElementById('style').value;
+            const responseDiv = document.getElementById('creativeResponse');
+            const button = event.target;
+            
+            if (!topic.trim()) {
+                alert('Please enter a topic');
+                return;
+            }
+            
+            const prompt = `Write a ${style} piece about: ${topic}. Make it engaging and well-structured.`;
+            
+            button.disabled = true;
+            button.textContent = 'Creating...';
+            responseDiv.style.display = 'block';
+            responseDiv.className = 'response loading';
+            responseDiv.textContent = 'Creating content...';
+            
+            try {
+                const response = await fetch('/api/generate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ prompt: prompt })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    responseDiv.className = 'response';
+                    responseDiv.textContent = data.response;
+                } else {
+                    responseDiv.className = 'response error';
+                    responseDiv.textContent = data.error || 'Error occurred';
+                }
+            } catch (error) {
+                responseDiv.className = 'response error';
+                responseDiv.textContent = 'Network error: ' + error.message;
+            }
+            
+            button.disabled = false;
+            button.textContent = 'Create Content';
+        }
+        
+        // Allow Enter key to submit in chat
+        document.getElementById('prompt').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && e.ctrlKey) {
+                generateResponse();
+            }
+        });
+    </script>
+</body>
+</html>
